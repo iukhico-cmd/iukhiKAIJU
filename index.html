@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DROP // 限定服飾一頁式下單頁</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: 搭配手繪塗鴉感與清晰中文無襯線體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* =========================================
+       黑白塗鴉手繪風 (Monochrome Doodle / Zine Style)
+       ========================================= */
+    :root {
+      --bg-paper: #FAFAFA;
+      --ink-black: #111111;
+      --ink-gray: #555555;
+      --pure-white: #FFFFFF;
+    }
+
+    body {
+      background-color: var(--bg-paper);
+      color: var(--ink-black);
+      font-family: 'Noto Sans TC', sans-serif;
+      /* 微妙的點陣筆記本背景紋理 */
+      background-image: radial-gradient(#CCCCCC 1px, transparent 1px);
+      background-size: 16px 16px;
+      overflow-x: hidden;
+    }
+
+    .font-doodle {
+      font-family: 'Architects Daughter', 'Noto Sans TC', cursive, sans-serif;
+    }
+
+    .font-mono-num {
+      font-family: 'Space Mono', monospace;
+    }
+
+    /* 手繪不規則粗黑框線與硬陰影 */
+    .doodle-box {
+      background-color: var(--pure-white);
+      border: 3px solid var(--ink-black);
+      border-radius: 14px 22px 16px 20px / 20px 15px 22px 14px;
+      box-shadow: 5px 5px 0px var(--ink-black);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .doodle-box-sm {
+      background-color: var(--pure-white);
+      border: 2.5px solid var(--ink-black);
+      border-radius: 10px 16px 12px 14px / 14px 11px 15px 10px;
+      box-shadow: 3px 3px 0px var(--ink-black);
+    }
+
+    .doodle-btn {
+      border: 2.5px solid var(--ink-black);
+      border-radius: 12px 18px 14px 16px / 15px 12px 17px 13px;
+      box-shadow: 3px 3px 0px var(--ink-black);
+      transition: all 0.1s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .doodle-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--ink-black);
+    }
+
+    /* 手繪膠帶裝飾效果 */
+    .doodle-tape {
+      background-color: rgba(235, 235, 235, 0.9);
+      border-left: 2px dashed #111;
+      border-right: 2px dashed #111;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    /* 手繪斜線陰影區塊 (Cross-hatch pattern) */
+    .doodle-hatch {
+      background: repeating-linear-gradient(
+        -45deg,
+        #FFFFFF,
+        #FFFFFF 6px,
+        #EAEAEA 6px,
+        #EAEAEA 8px
+      );
+    }
+
+    /* 表單輸入框塗鴉樣式 */
+    .doodle-input {
+      border: 2.5px solid var(--ink-black);
+      border-radius: 10px 14px 11px 13px / 13px 10px 14px 11px;
+      background-color: var(--pure-white);
+      transition: all 0.15s ease;
+    }
+
+    .doodle-input:focus {
+      outline: none;
+      box-shadow: 4px 4px 0px var(--ink-black);
+      background-color: #FFFDF7;
+    }
+
+    /* 自定義手繪捲軸 */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F1F1;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #111111;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="antialiased pb-28">
+
+  <!-- 手機版置中主容器 (Mobile-First Container) -->
+  <main class="max-w-md mx-auto px-4 pt-5 space-y-6">
+
+    <!-- =========================================
+         區塊 0：品牌塗鴉標頭與優惠規則看板
+         ========================================= -->
+    <header class="doodle-box p-5 relative overflow-hidden">
+      <!-- 右上角手繪塗鴉貼紙 SVG -->
+      <div class="absolute -top-2 -right-2 transform rotate-12 bg-black text-white px-3 py-1.5 font-doodle text-xs font-bold border-2 border-black">
+        LIMITED DROP!
+      </div>
+
+      <div class="flex items-center space-x-2 mb-1">
+        <!-- 塗鴉閃電 Icon -->
+        <svg class="w-6 h-6 stroke-black fill-none" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+        </svg>
+        <span class="font-doodle text-sm tracking-widest uppercase font-bold">不長大人 2026 新発売</span>
+      </div>
+
+      <h1 class="text-2xl font-black tracking-tight leading-snug mb-3">
+        幼齒怪獸．系列首發
+      </h1>
+
+      <!-- 組合優惠與免運說明手繪框 -->
+      <div class="doodle-hatch border-2 border-black rounded-xl p-3.5 text-sm space-y-1.5">
+        <ul class="space-y-1 text-xs font-medium pl-4 list-disc text-neutral-800">
+          <li><strong>任選2件 幼齒怪獸T</strong> 組合價 <span class="font-mono-num font-bold underline">$1,500</span></li>
+          <li><strong>幼齒怪獸T+幼齒怪獸方巾</strong> 組合價 <span class="font-mono-num font-bold underline">NT$1,200</span></li>
+          <li><strong>折扣後滿 <span class="font-mono-num font-bold">$2,500</span></strong> 享 <span class="bg-black text-white px-1.5 py-0.5 rounded font-bold">超取免運</span></li>
+        </ul>
+      </div>
+    </header>
+
+    <!-- =========================================
+         區塊 1：三款商品挑選區（預留專屬產品圖片空間）
+         ========================================= -->
+    <section class="space-y-4">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-lg font-black flex items-center gap-2">
+          <span class="bg-black text-white font-mono-num text-xs px-2 py-1 rounded-md">STEP 1</span>
+          <span>選擇商品與數量</span>
+        </h2>
+        <span class="font-doodle text-xs font-bold text-neutral-600">PICK YOUR ITEMS ↓</span>
+      </div>
+
+      <!-- 商品 A 卡片 -->
+      <article class="doodle-box p-4 relative">
+        <!-- 頂部手繪膠帶裝飾 -->
+        <div class="doodle-tape w-16 h-4 mx-auto -mt-6 mb-3 transform -rotate-2"></div>
+        
+        <div class="flex gap-3.5 items-center">
+          <!-- 【產品 A 圖片預留區】建議替換 src 為實際商品照 (建議比例 1:1) -->
+          <div class="w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0 border-2 border-black rounded-xl overflow-hidden bg-neutral-100 relative group">
+            <img 
+              src="https://placehold.co/300x300/111111/FFFFFF?text=ITEM+A%0A%E7%BD%AE%E5%85%A5%E5%9C%96%E7%89%87" 
+              alt="品項 A 產品圖片" 
+              onerror="this.src='https://placehold.co/300x300/EEEEEE/111111?text=ITEM+A'"
+              class="w-full h-full object-cover grayscale contrast-125"
+            />
+            <span class="absolute bottom-1 left-1 bg-white border border-black text-[10px] font-mono-num font-bold px-1.5 rounded">SKU-A</span>
+          </div>
+
+          <!-- 商品資訊與數量控制器 -->
+          <div class="flex-1 min-w-0 flex flex-col justify-between space-y-2">
+            <div>
+              <div class="flex items-start justify-between gap-1">
+                <h3 class="font-black text-base leading-tight">幼齒怪獸 棉T－白</h3>
+              </div>
+              <p class="text-xs text-neutral-600 mt-0.5">肩寬60 胸寬62 腰寬60 衣長67 下擺寬61 袖寬25 袖長23</p>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <div>
+                <span class="text-xs text-neutral-500 block">單件原價</span>
+                <span class="font-mono-num font-bold text-lg">$800</span>
+              </div>
+
+              <!-- 數量加減按鈕 -->
+              <div class="flex items-center border-2 border-black rounded-xl overflow-hidden bg-white shadow-[2px_2px_0px_#111]">
+                <button type="button" onclick="updateQty('A', -1)" aria-label="減少品項 A 數量" class="w-9 h-9 flex items-center justify-center font-black text-lg hover:bg-neutral-200 active:bg-black active:text-white transition">−</button>
+                <span id="qty-A" class="w-9 text-center font-mono-num font-bold text-base select-none">0</span>
+                <button type="button" onclick="updateQty('A', 1)" aria-label="增加品項 A 數量" class="w-9 h-9 flex items-center justify-center font-black text-lg hover:bg-neutral-200 active:bg-black active:text-white transition">＋</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 商品 B 卡片 -->
+      <article class="doodle-box p-4 relative">
+        <div class="doodle-tape w-16 h-4 mx-auto -mt-6 mb-3 transform rotate-1"></div>
+
+        <div class="flex gap-3.5 items-center">
+          <!-- 【產品 B 圖片預留區】建議替換 src 為實際商品照 (建議比例 1:1) -->
+          <div class="w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0 border-2 border-black rounded-xl overflow-hidden bg-neutral-100 relative">
+            <img 
+              src="https://placehold.co/300x300/222222/FFFFFF?text=ITEM+B%0A%E7%BD%AE%E5%85%A5%E5%9C%96%E7%89%87" 
+              alt="品項 B 產品圖片" 
+              onerror="this.src='https://placehold.co/300x300/EEEEEE/111111?text=ITEM+B'"
+              class="w-full h-full object-cover grayscale contrast-125"
+            />
+            <span class="absolute bottom-1 left-1 bg-white border border-black text-[10px] font-mono-num font-bold px-1.5 rounded">SKU-B</span>
+          </div>
+
+          <div class="flex-1 min-w-0 flex flex-col justify-between space-y-2">
+            <div>
+              <h3 class="font-black text-base leading-tight">幼齒怪獸 棉T－黑</h3>
+              <p class="text-xs text-neutral-600 mt-0.5">肩寬60 胸寬62 腰寬60 衣長67 下擺寬61 袖寬25 袖長23</p>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <div>
+                <span class="text-xs text-neutral-500 block">單件原價</span>
+                <span class="font-mono-num font-bold text-lg">$800</span>
+              </div>
+
+              <div class="flex items-center border-2 border-black rounded-xl overflow-hidden bg-white shadow-[2px_2px_0px_#111]">
+                <button type="button" onclick="updateQty('B', -1)" aria-label="減少品項 B 數量" class="w-9 h-9 flex items-center justify-center font-black text-lg hover:bg-neutral-200 active:bg-black active:text-white transition">−</button>
+                <span id="qty-B" class="w-9 text-center font-mono-num font-bold text-base select-none">0</span>
+                <button type="button" onclick="updateQty('B', 1)" aria-label="增加品項 B 數量" class="w-9 h-9 flex items-center justify-center font-black text-lg hover:bg-neutral-200 active:bg-black active:text-white transition">＋</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 商品 C 卡片 -->
+      <article class="doodle-box p-4 relative">
+        <div class="doodle-tape w-16 h-4 mx-auto -mt-6 mb-3 transform -rotate-1"></div>
+
+        <div class="flex gap-3.5 items-center">
+          <!-- 【產品 C 圖片預留區】建議替換 src 為實際商品照 (建議比例 1:1) -->
+          <div class="w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0 border-2 border-black rounded-xl overflow-hidden bg-neutral-100 relative">
+            <img 
+              src="https://placehold.co/300x300/333333/FFFFFF?text=ITEM+C%0A%E7%BD%AE%E5%85%A5%E5%9C%96%E7%89%87" 
+              alt="品項 C 產品圖片" 
+              onerror="this.src='https://placehold.co/300x300/EEEEEE/111111?text=ITEM+C'"
+              class="w-full h-full object-cover grayscale contrast-125"
+            />
+            <span class="absolute bottom-1 left-1 bg-white border border-black text-[10px] font-mono-num font-bold px-1.5 rounded">SKU-C</span>
+          </div>
+
+          <div class="flex-1 min-w-0 flex flex-col justify-between space-y-2">
+            <div>
+              <h3 class="font-black text-base leading-tight">幼齒怪獸 方巾</h3>
+              <p class="text-xs text-neutral-600 mt-0.5">TC 混紡（20% 棉＋80% 聚酯纖維）70*70cm</p>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <div>
+                <span class="text-xs text-neutral-500 block">單件原價</span>
+                <span class="font-mono-num font-bold text-lg">$500</span>
+              </div>
+
+              <div class="flex items-center border-2 border-black rounded-xl overflow-hidden bg-white shadow-[2px_2px_0px_#111]">
+                <button type="button" onclick="updateQty('C', -1)" aria-label="減少品項 C 數量" class="w-9 h-9 flex items-center justify-center font-black text-lg hover:bg-neutral-200 active:bg-black active:text-white transition">−</button>
+                <span id="qty-C" class="w-9 text-center font-mono-num font-bold text-base select-none">0</span>
+                <button type="button" onclick="updateQty('C', 1)" aria-label="增加品項 C 數量" class="w-9 h-9 flex items-center justify-center font-black text-lg hover:bg-neutral-200 active:bg-black active:text-white transition">＋</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- =========================================
+         區塊 2：即時結帳明細看板（動態套用組合折扣與免運）
+         ========================================= -->
+    <section class="doodle-box p-4 bg-white space-y-3">
+      <div class="flex items-center justify-between border-b-2 border-dashed border-black pb-2">
+        <h2 class="font-black text-base flex items-center gap-1.5">
+          <!-- 手繪收據 SVG -->
+          <svg class="w-5 h-5 stroke-black fill-none" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/>
+          </svg>
+          <span>即時金額試算明細</span>
+        </h2>
+        <span id="total-items-badge" class="font-mono-num text-xs font-bold bg-neutral-200 border border-black px-2 py-0.5 rounded-full">共 0 件</span>
+      </div>
+
+      <!-- 湊單智慧提示條 -->
+      <div id="smart-promo-tip" class="hidden text-xs bg-neutral-100 border border-black rounded-lg px-3 py-2 font-medium text-neutral-800"></div>
+
+      <!-- 金額細項 -->
+      <div class="space-y-1.5 text-sm">
+        <div class="flex justify-between text-neutral-600">
+          <span>商品原價小計</span>
+          <span id="calc-original" class="font-mono-num font-bold">$0</span>
+        </div>
+        <div class="flex justify-between text-black font-bold">
+          <span class="flex items-center gap-1">
+            <span>組合優惠折抵</span>
+            <span id="bundle-count-tag" class="hidden text-[10px] bg-black text-white px-1.5 py-0.2 rounded font-mono-num">0 組</span>
+          </span>
+          <span id="calc-discount" class="font-mono-num">-$0</span>
+        </div>
+        <div class="flex justify-between text-neutral-600">
+          <span>物流運費（滿 $2,500 免運）</span>
+          <span id="calc-shipping" class="font-mono-num font-bold">$0</span>
+        </div>
+      </div>
+
+      <div class="border-t-2 border-black pt-2.5 flex items-baseline justify-between">
+        <div>
+          <span class="font-black text-base">應付總金額</span>
+          <span id="free-shipping-badge" class="hidden ml-1.5 text-[11px] font-bold bg-black text-white px-2 py-0.5 rounded">已享免運</span>
+        </div>
+        <div class="text-right">
+          <span class="text-xs font-bold mr-0.5">NT$</span>
+          <span id="calc-final" class="font-mono-num text-2xl font-black tracking-tight">0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         區塊 3：收件與付款資料填寫表單（同步寫入 Google Form）
+         ========================================= -->
+    <form id="orderForm" onsubmit="handleFormSubmit(event)" class="space-y-5" novalidate>
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-lg font-black flex items-center gap-2">
+          <span class="bg-black text-white font-mono-num text-xs px-2 py-1 rounded-md">STEP 2</span>
+          <span>填寫收件與匯款資訊</span>
+        </h2>
+        <span class="font-doodle text-xs font-bold text-neutral-600">* 為必填</span>
+      </div>
+
+      <div class="doodle-box p-4 space-y-4">
+        <!-- 收件人姓名 -->
+        <div>
+          <label for="customerName" class="block text-sm font-black mb-1">
+            收件人真實姓名 <span class="text-black">*</span>
+          </label>
+          <input 
+            type="text" 
+            id="customerName" 
+            required 
+            placeholder="請輸入與證件相符之全名（超商取貨需核對）"
+            class="doodle-input w-full px-3.5 py-2.5 text-sm font-medium"
+          />
+        </div>
+
+        <!-- 手機號碼 -->
+        <div>
+          <label for="customerPhone" class="block text-sm font-black mb-1">
+            收件人手機號碼 <span class="text-black">*</span>
+          </label>
+          <input 
+            type="tel" 
+            id="customerPhone" 
+            required 
+            maxlength="10"
+            placeholder="例如：0912345678（10碼純數字）"
+            class="doodle-input w-full px-3.5 py-2.5 text-sm font-mono-num"
+          />
+        </div>
+
+        <!-- 電子信箱 -->
+        <div>
+          <label for="customerEmail" class="block text-sm font-black mb-1">
+            電子信箱 Email <span class="text-black">*</span>
+          </label>
+          <input 
+            type="email" 
+            id="customerEmail" 
+            required 
+            placeholder="若要累積會員消費紀錄，請填寫會員信箱"
+            class="doodle-input w-full px-3.5 py-2.5 text-sm"
+          />
+        </div>
+
+        <!-- 配送方式切換 -->
+        <div>
+          <label class="block text-sm font-black mb-1.5">
+            配送方式 <span class="text-black">*</span>
+          </label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="cursor-pointer">
+              <input type="radio" name="shippingMethod" value="7-ELEVEN（運費＄60）" checked onchange="toggleLogisticsFields()" class="peer sr-only">
+              <div class="doodle-btn p-2.5 text-center text-xs font-bold bg-white peer-checked:bg-black peer-checked:text-white">
+                7-ELEVEN 店到店
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="shippingMethod" value="全家（運費＄60）" onchange="toggleLogisticsFields()" class="peer sr-only">
+              <div class="doodle-btn p-2.5 text-center text-xs font-bold bg-white peer-checked:bg-black peer-checked:text-white">
+                全家 店到店
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- 超商門市資訊 -->
+        <div class="grid grid-cols-5 gap-2.5">
+          <div class="col-span-2">
+            <label for="storeCode" class="block text-xs font-black mb-1">
+              門市店號 (6碼) *
+            </label>
+            <input 
+              type="text" 
+              id="storeCode" 
+              required 
+              maxlength="6"
+              inputmode="numeric"
+              placeholder="如：123456"
+              class="doodle-input w-full px-3 py-2.5 text-sm font-mono-num"
+            />
+          </div>
+          <div class="col-span-3">
+            <label for="storeName" class="block text-xs font-black mb-1">
+              門市名稱 *
+            </label>
+            <input 
+              type="text" 
+              id="storeName" 
+              required 
+              placeholder="如：敦南門市"
+              class="doodle-input w-full px-3 py-2.5 text-sm"
+            />
+          </div>
+        </div>
+
+        <!-- 匯款帳號資訊與後五碼 -->
+        <div class="border-t-2 border-dashed border-black pt-4 space-y-3">
+          <div class="bg-neutral-100 border-2 border-black rounded-xl p-3 text-xs space-y-1">
+            <div class="font-black text-sm flex items-center justify-between">
+              <span>🏦 匯款帳戶資訊</span>
+              <button type="button" onclick="copyBankAccount()" class="bg-black text-white px-2 py-0.5 rounded text-[11px] font-bold active:scale-95 transition">複製帳號</button>
+            </div>
+            <p class="font-medium text-neutral-700">銀行代碼：<strong class="font-mono-num text-black">822 (中國信託)</strong></p>
+            <p class="font-medium text-neutral-700">匯款帳號：<strong id="bank-account-num" class="font-mono-num text-black text-sm">0129541894782</strong></p>
+            <p class="text-[11px] text-neutral-500">※ 請依上方「應付總金額」完成轉帳後，填寫帳號後五碼。</p>
+          </div>
+
+          <div>
+            <label for="lastFiveDigits" class="block text-sm font-black mb-1">
+              匯款帳號後五碼 <span class="text-black">*</span>
+            </label>
+            <input 
+              type="text" 
+              id="lastFiveDigits" 
+              required 
+              maxlength="5"
+              inputmode="numeric"
+              placeholder="請輸入轉帳帳號後 5 碼數字"
+              class="doodle-input w-full px-3.5 py-2.5 text-sm font-mono-num"
+            />
+          </div>
+
+          <div>
+            <label for="orderNote" class="block text-sm font-black mb-1">
+              訂單備註 / IG 帳號（選填）
+            </label>
+            <input 
+              type="text" 
+              id="orderNote" 
+              placeholder="如有尺寸備註或 IG 帳號可填寫於此"
+              class="doodle-input w-full px-3.5 py-2.5 text-sm"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- 送出訂單主按鈕 -->
+      <button 
+        type="submit" 
+        id="submitBtn"
+        class="doodle-btn w-full bg-black text-white py-4 px-6 font-black text-lg tracking-wider flex items-center justify-center gap-2 hover:bg-neutral-900"
+      >
+        <span>確認送出訂單</span>
+        <span id="btn-price-tag" class="font-mono-num bg-white text-black text-sm px-2.5 py-0.5 rounded-full font-bold">$0</span>
+      </button>
+    </form>
+
+    <!-- =========================================
+         區塊 4：網頁最尾端防詐騙警語 (Anti-Fraud Warning)
+         ========================================= -->
+    <footer class="pt-4 pb-8 space-y-4">
+      <div class="border-2 border-black bg-white rounded-2xl p-4 shadow-[4px_4px_0px_#111] space-y-2">
+        <div class="flex items-center gap-2 font-black text-sm text-black">
+          <!-- 警告三角標誌 SVG -->
+          <svg class="w-5 h-5 flex-shrink-0 fill-black text-white" viewBox="0 0 24 24">
+            <path d="M12 2L1 21h22L12 2zm0 3.99L19.53 19H4.47L12 5.99zM11 16h2v2h-2zm0-6h2v4h-2z"/>
+          </svg>
+          <span>【反詐騙重要提醒 / ANTI-FRAUD NOTICE】</span>
+        </div>
+        <p class="text-xs text-neutral-700 leading-relaxed font-medium">
+          本賣場絕不會主動以電話、簡訊或社群私訊要求您操作 ATM 提款機、網路銀行解除「分期付款設定」、「重複扣款」或「升級VIP會員」，亦不會要求提供信用卡安全碼。若接獲可疑來電（含 +886 開頭號碼），請務必提高警覺並立即撥打警政署 <strong>165 反詐騙專線</strong> 查證！
+        </p>
+      </div>
+
+      <p class="text-center font-doodle text-xs text-neutral-500">
+        © 2026 SKETCH DROP STUDIO. ALL RIGHTS RESERVED.
+      </p>
+    </footer>
+  </main>
+
+  <!-- =========================================
+       手機底部懸浮即時金額列 (Sticky Bottom Bar)
+       ========================================= -->
+  <div class="fixed bottom-0 left-0 right-0 bg-white border-t-3 border-black px-4 py-2.5 z-40 shadow-[0_-4px_12px_rgba(0,0,0,0.08)]">
+    <div class="max-w-md mx-auto flex items-center justify-between gap-3">
+      <div>
+        <div class="text-[11px] font-bold text-neutral-600 flex items-center gap-1.5">
+          <span>總計 (<span id="sticky-qty" class="font-mono-num">0</span> 件)</span>
+          <span id="sticky-saved" class="hidden bg-black text-white px-1.5 rounded font-mono-num text-[10px]">已省 $0</span>
+        </div>
+        <div class="font-mono-num font-black text-xl leading-none mt-0.5">
+          NT$ <span id="sticky-total">0</span>
+        </div>
+      </div>
+
+      <button 
+        type="button" 
+        onclick="scrollToCheckout()"
+        class="doodle-btn bg-black text-white px-5 py-2.5 text-sm font-black tracking-wide"
+      >
+        前往填寫資料 ↓
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================
+       自定義提示訊息彈窗 (取代原生 alert)
+       ========================================= -->
+  <div id="customModal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4 backdrop-blur-xs">
+    <div class="doodle-box max-w-sm w-full p-5 bg-white space-y-4 text-center">
+      <div id="modalIcon" class="w-12 h-12 mx-auto rounded-full border-2 border-black flex items-center justify-center font-black text-2xl bg-neutral-100">
+        !
+      </div>
+      <h3 id="modalTitle" class="font-black text-lg">提示訊息</h3>
+      <p id="modalMessage" class="text-sm text-neutral-700 leading-relaxed whitespace-pre-line"></p>
+      <button 
+        type="button" 
+        onclick="closeModal()" 
+        class="doodle-btn w-full bg-black text-white py-2.5 font-black text-sm"
+      >
+        我知道了
+      </button>
+    </div>
+  </div>
+
+  <!-- 隱藏的 iframe，用來接收 Google Form POST 回應避免頁面跳轉報錯 -->
+  <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
+
+  <!-- =========================================
+       核心運算與 Google Form 串接腳本
+       ========================================= -->
+  <script>
+    /**
+     * Google 表單欄位對應設定區 (GOOGLE_FORM_CONFIG)
+     * ----------------------------------------------------
+     * 已從預填網址提取純 entry ID，並區分 7-ELEVEN 與全家的門市欄位對應
+     */
+    const GOOGLE_FORM_CONFIG = {
+      actionUrl: "https://docs.google.com/forms/d/e/1FAIpQLSePeUlF3nz_JFKUMT23yvgFZdtoW7chRh49TJ3mojtDOiQZEg/formResponse",
+      entries: {
+        qtyA: "entry.1621141092",
+        qtyB: "entry.310409847",
+        qtyC: "entry.1809150364",
+        shippingMethod: "entry.1656447635",
+        // 7-ELEVEN 分支欄位
+        sevenStoreName: "entry.892955514",
+        sevenStoreSub: "entry.1506415872",
+        sevenStoreCode: "entry.1803230213",
+        // 全家分支欄位
+        familyStoreName: "entry.238298155",
+        familyStoreSub: "entry.104546444",
+        familyStoreCode: "entry.272901665",
+        // 收件人與金流欄位
+        customerName: "entry.445944128",
+        customerPhone: "entry.247234558",
+        customerEmail: "entry.750610514",
+        lastFiveDigits: "entry.1425000645",
+        orderNote: "entry.289413288"
+      }
+    };
+
+    // 商品狀態與單價設定
+    const PRICES = { A: 800, B: 800, C: 500 };
+    const state = { A: 0, B: 0, C: 0 };
+
+    /**
+     * 更新商品數量 (單筆上限設為 20 件防誤觸)
+     */
+    function updateQty(item, delta) {
+      const nextVal = state[item] + delta;
+      if (nextVal < 0 || nextVal > 20) return;
+      state[item] = nextVal;
+      document.getElementById(`qty-${item}`).textContent = state[item];
+      recalculateOrder();
+    }
+
+    /**
+     * 核心定價演算法（與您的 Excel 公式 100% 同步）：
+     * - A=800, B=800, C=500
+     * - 組合優惠組數 = MIN(A+B, INT((A+B+C)/2))，每組現折 $100
+     * - 折扣後商品總額 >= 2500 免運，否則運費 $60（空單 $0）
+     */
+    function calculatePricing() {
+      const { A, B, C } = state;
+      const totalItems = A + B + C;
+      const highTierCount = A + B; // $800 高價單品總件數
+
+      // 1. 原價小計
+      const originalTotal = (highTierCount * 800) + (C * 500);
+
+      // 2. 最大可湊出的折 $100 組合數
+      const bundleCount = Math.min(highTierCount, Math.floor(totalItems / 2));
+      const bundleDiscount = bundleCount * 100;
+
+      // 3. 折扣後純衣服總金額
+      const discountedGoodsTotal = originalTotal - bundleDiscount;
+
+      // 4. 運費判斷（空單 0 元、滿 2500 免運、未滿收 60 元）
+      let shippingFee = 0;
+      let shippingSubsidy = 0;
+      if (discountedGoodsTotal > 0) {
+        if (discountedGoodsTotal >= 2500) {
+          shippingFee = 0;
+          shippingSubsidy = 60;
+        } else {
+          shippingFee = 60;
+        }
+      }
+
+      // 5. 最終應付總金額 & 總讓利金額
+      const finalPayable = discountedGoodsTotal + shippingFee;
+      const totalSaved = bundleDiscount + shippingSubsidy;
+
+      return {
+        totalItems,
+        originalTotal,
+        bundleCount,
+        bundleDiscount,
+        discountedGoodsTotal,
+        shippingFee,
+        finalPayable,
+        totalSaved
+      };
+    }
+
+    /**
+     * 更新畫面上的所有金額與智慧湊單提示
+     */
+    function recalculateOrder() {
+      const res = calculatePricing();
+
+      // 更新數量徽章
+      document.getElementById('total-items-badge').textContent = `共 ${res.totalItems} 件`;
+      document.getElementById('sticky-qty').textContent = res.totalItems;
+
+      // 更新金額數字
+      document.getElementById('calc-original').textContent = `$${res.originalTotal.toLocaleString()}`;
+      document.getElementById('calc-discount').textContent = `-$${res.bundleDiscount.toLocaleString()}`;
+      document.getElementById('calc-shipping').textContent = res.shippingFee === 0 && res.discountedGoodsTotal >= 2500 
+        ? '$0 (免運)' 
+        : `$${res.shippingFee}`;
+      document.getElementById('calc-final').textContent = res.finalPayable.toLocaleString();
+      document.getElementById('sticky-total').textContent = res.finalPayable.toLocaleString();
+      document.getElementById('btn-price-tag').textContent = `$${res.finalPayable.toLocaleString()}`;
+
+      // 組合件數標籤
+      const bundleTag = document.getElementById('bundle-count-tag');
+      if (res.bundleCount > 0) {
+        bundleTag.textContent = `已湊 ${res.bundleCount} 組`;
+        bundleTag.classList.remove('hidden');
+      } else {
+        bundleTag.classList.add('hidden');
+      }
+
+      // 免運與總省下標籤
+      const freeShipBadge = document.getElementById('free-shipping-badge');
+      const stickySaved = document.getElementById('sticky-saved');
+      if (res.discountedGoodsTotal >= 2500) {
+        freeShipBadge.classList.remove('hidden');
+      } else {
+        freeShipBadge.classList.add('hidden');
+      }
+
+      if (res.totalSaved > 0) {
+        stickySaved.textContent = `已省 $${res.totalSaved}`;
+        stickySaved.classList.remove('hidden');
+      } else {
+        stickySaved.classList.add('hidden');
+      }
+
+      // 智慧湊單引導提示
+      const tipEl = document.getElementById('smart-promo-tip');
+      if (res.totalItems === 0) {
+        tipEl.innerHTML = '';
+        tipEl.classList.add('hidden');
+      } else {
+        tipEl.classList.remove('hidden');
+        if ((state.A + state.B) === 1 && state.C === 0) {
+          tipEl.innerHTML = '🔥 <strong>差 1 件享組合價！</strong>再加購任一件幼齒怪獸棉T或方巾，現折 <strong class="underline">$100</strong>！';
+        } else if (res.discountedGoodsTotal > 0 && res.discountedGoodsTotal < 2500) {
+          const diff = 2500 - res.discountedGoodsTotal;
+          tipEl.innerHTML = `🚚 再湊 <strong class="font-mono-num underline">$${diff.toLocaleString()}</strong> 即可享 <strong>$2,500 超取免運</strong>（現省 $60 運費）！`;
+        } else if (res.discountedGoodsTotal >= 2500) {
+          tipEl.innerHTML = `🎉 太棒了！您已達成 <strong>滿 $2,500 免運門檻</strong>，本單共為您省下 <strong class="font-mono-num">$${res.totalSaved}</strong>！`;
+        } else {
+          tipEl.innerHTML = `✨ 已自動為您套用 <strong>${res.bundleCount} 組</strong> 組合優惠（折抵 $${res.bundleDiscount}）！`;
+        }
+      }
+    }
+
+    /**
+     * 複製銀行帳號到剪貼簿 (相容 iFrame 環境)
+     */
+    function copyBankAccount() {
+      const accountText = "0129541894782";
+      const tempInput = document.createElement("input");
+      tempInput.value = accountText;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand("copy");
+      document.body.removeChild(tempInput);
+      showModal("已複製匯款帳號", "帳號 0129541894782 已複製到剪貼簿，請於轉帳後填寫帳號後五碼。", "✓");
+    }
+
+    /**
+     * 平滑捲動至表單區
+     */
+    function scrollToCheckout() {
+      document.getElementById('orderForm').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function toggleLogisticsFields() {
+      // 保留擴充介面：若未來增加宅配選項可在此切換顯示欄位
+    }
+
+    /**
+     * 顯示自定義塗鴉彈窗
+     */
+    function showModal(title, message, icon = "!") {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalMessage').textContent = message;
+      document.getElementById('modalIcon').textContent = icon;
+      const modal = document.getElementById('customModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('customModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /**
+     * 表單驗證與背景送出至 Google Form
+     */
+    function handleFormSubmit(event) {
+      event.preventDefault();
+
+      const res = calculatePricing();
+      if (res.totalItems === 0) {
+        showModal("尚未選擇商品", "請至少選擇 1 件商品再送出訂單喔！", "!");
+        return;
+      }
+
+      const name = document.getElementById('customerName').value.trim();
+      const phone = document.getElementById('customerPhone').value.trim();
+      const email = document.getElementById('customerEmail').value.trim();
+      const storeCode = document.getElementById('storeCode').value.trim();
+      const storeName = document.getElementById('storeName').value.trim();
+      const lastFive = document.getElementById('lastFiveDigits').value.trim();
+      const note = document.getElementById('orderNote').value.trim();
+      const shippingMethod = document.querySelector('input[name="shippingMethod"]:checked').value;
+
+      // 工程師級嚴格欄位驗證
+      if (!name) {
+        showModal("資料不完整", "請填寫收件人真實姓名。", "!");
+        return;
+      }
+      if (!/^09\d{8}$/.test(phone)) {
+        showModal("手機格式錯誤", "請輸入 09 開頭的 10 碼純數字手機號碼（勿加橫線或空格）。", "!");
+        return;
+      }
+      if (!email || !email.includes('@')) {
+        showModal("Email 格式錯誤", "請輸入有效的電子信箱地址。", "!");
+        return;
+      }
+      if (!/^\d{6}$/.test(storeCode)) {
+        showModal("門市店號錯誤", "請輸入正確的 6 碼純數字超商門市店號。", "!");
+        return;
+      }
+      if (!storeName) {
+        showModal("門市名稱未填", "請填寫取件門市名稱。", "!");
+        return;
+      }
+      if (!/^\d{5}$/.test(lastFive)) {
+        showModal("後五碼格式錯誤", "請輸入正確的 5 碼純數字匯款帳號後五碼。", "!");
+        return;
+      }
+
+      // 透過動態建立隱藏 Form POST 到 Google Form (繞過 CORS 限制並直接寫入試算表)
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span>訂單傳送中...</span>';
+
+      try {
+        const hiddenForm = document.createElement('form');
+        hiddenForm.action = GOOGLE_FORM_CONFIG.actionUrl;
+        hiddenForm.method = 'POST';
+        hiddenForm.target = 'hidden_iframe';
+
+        const isSevenEleven = shippingMethod.includes('7-ELEVEN');
+
+        const payload = {
+          [GOOGLE_FORM_CONFIG.entries.qtyA]: state.A,
+          [GOOGLE_FORM_CONFIG.entries.qtyB]: state.B,
+          [GOOGLE_FORM_CONFIG.entries.qtyC]: state.C,
+          [GOOGLE_FORM_CONFIG.entries.shippingMethod]: shippingMethod,
+          [GOOGLE_FORM_CONFIG.entries.customerName]: name,
+          [GOOGLE_FORM_CONFIG.entries.customerPhone]: phone,
+          [GOOGLE_FORM_CONFIG.entries.customerEmail]: email,
+          [GOOGLE_FORM_CONFIG.entries.lastFiveDigits]: lastFive,
+          [GOOGLE_FORM_CONFIG.entries.orderNote]: note
+        };
+
+        // 依據選擇的超商自動寫入對應區段的門市代號與門市名稱欄位
+        if (isSevenEleven) {
+          payload[GOOGLE_FORM_CONFIG.entries.sevenStoreCode] = storeCode;
+          payload[GOOGLE_FORM_CONFIG.entries.sevenStoreName] = storeName;
+        } else {
+          payload[GOOGLE_FORM_CONFIG.entries.familyStoreCode] = storeCode;
+          payload[GOOGLE_FORM_CONFIG.entries.familyStoreName] = storeName;
+        }
+
+        for (const [entryKey, entryVal] of Object.entries(payload)) {
+          if (entryKey) {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = entryKey;
+            input.value = entryVal;
+            hiddenForm.appendChild(input);
+          }
+        }
+
+        document.body.appendChild(hiddenForm);
+        hiddenForm.submit();
+        document.body.removeChild(hiddenForm);
+
+        // 顯示成功確認視窗
+        setTimeout(() => {
+          showModal(
+            "訂單已成功送出！",
+            `感謝您的訂購，${name}！\n\n` +
+            `• 訂購明細：A×${state.A}、B×${state.B}、C×${state.C}\n` +
+            `• 取件門市：${shippingMethod} (${storeCode} ${storeName})\n` +
+            `• 應付總額：NT$ ${res.finalPayable.toLocaleString()}（已折抵 $${res.totalSaved}）\n\n` +
+            `資料已同步送入系統，對帳完成後將盡快為您安排出貨！`,
+            "✓"
+          );
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = `<span>確認送出訂單</span><span id="btn-price-tag" class="font-mono-num bg-white text-black text-sm px-2.5 py-0.5 rounded-full font-bold">$${res.finalPayable.toLocaleString()}</span>`;
+        }, 600);
+
+      } catch (err) {
+        submitBtn.disabled = false;
+        showModal("傳送發生異常", "請檢查網路連線後再試一次。", "!");
+      }
+    }
+
+    // 初始化畫面計算
+    recalculateOrder();
+  </script>
+</body>
+</html>
